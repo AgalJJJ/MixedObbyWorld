@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Mixed Obby World Staff Panel</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(135deg,#0f172a,#020617);color:white;margin:0}
+nav{background:#111827;padding:14px;display:flex;justify-content:center;gap:20px;box-shadow:0 2px 10px rgba(0,0,0,0.4)}
+nav button{background:#2563eb;border:none;padding:10px 18px;border-radius:8px;color:white;font-weight:600;cursor:pointer;transition:.2s}
+nav button:hover{background:#1d4ed8;transform:translateY(-2px)}
+.container{max-width:1000px;margin:auto;padding:30px}
+h1{text-align:center;margin-bottom:30px}
+.card{background:#1f2937;padding:22px;border-radius:14px;margin-bottom:20px;box-shadow:0 10px 25px rgba(0,0,0,0.4)}
+.card h2{margin-top:0}
+input, textarea{width:100%;padding:12px;border-radius:8px;border:none;margin-top:8px;margin-bottom:10px;background:#111827;color:white}
+button.primary{background:#22c55e;border:none;padding:10px 16px;border-radius:8px;color:white;font-weight:bold;cursor:pointer}
+button.primary:hover{background:#16a34a}
+.staff{padding:12px;border-bottom:1px solid #374151}
+.staff:last-child{border-bottom:none}
+.badge{background:#2563eb;padding:4px 8px;border-radius:6px;font-size:12px;margin-left:6px}
+.hidden{display:none}
+.robloxBox{background:#111827;padding:14px;border-radius:10px;margin-top:8px}
+</style>
+</head>
+<body>
+<nav>
+<button onclick="showPage('dashboard')">🏠 Dashboard</button>
+<button onclick="showPage('ownerLogin')">🔐 OWNER LOG IN</button>
+</nav>
+<div class="container" id="dashboard">
+<h1>🎮 Mixed Obby World Staff</h1>
+<div class="card">
+<h2>📢 Announcement</h2>
+<div class="robloxBox" id="publicMessage">No message set</div>
+</div>
+<div class="card">
+<h2>👥 Staff Activity Board</h2>
+<div id="staffList"></div>
+</div>
+</div>
+<div class="container hidden" id="ownerLogin">
+<h1>Owner Login</h1>
+<div class="card">
+<input id="ownerUser" placeholder="Username">
+<input id="ownerPass" type="password" placeholder="Password">
+<button class="primary" onclick="loginOwner()">Login</button>
+<p id="loginError"></p>
+</div>
+</div>
+<div class="container hidden" id="ownerPanel">
+<h1>⚙️ Owner Control Panel</h1>
+<div class="card">
+<h2>Update Announcement</h2>
+<textarea id="messageBox"></textarea>
+<button class="primary" onclick="saveMessage()">Update</button>
+</div>
+<div class="card">
+<h2>Add Staff Member</h2>
+<input id="staffName" placeholder="Roblox Username">
+<input id="staffActivity" placeholder="Activity e.g. Helped 5 players">
+<button class="primary" onclick="addStaff()">Add Staff</button>
+</div>
+<div class="card">
+<h2>Manage Staff</h2>
+<div id="ownerStaffList"></div>
+</div>
+</div>
+<script>
+const OWNER_USER="admin"
+const OWNER_PASS="adminownership6"
+function showPage(page){
+dashboard.classList.add("hidden")
+ownerLogin.classList.add("hidden")
+ownerPanel.classList.add("hidden")
+document.getElementById(page).classList.remove("hidden")
+if(page==="dashboard") renderStaffDashboard()
+}
+function loginOwner(){
+const u=document.getElementById("ownerUser").value
+const p=document.getElementById("ownerPass").value
+if(u===OWNER_USER && p===OWNER_PASS){
+ownerLogin.classList.add("hidden")
+ownerPanel.classList.remove("hidden")
+renderStaffDashboard()
+}else{
+document.getElementById("loginError").innerText="Wrong login"
+}
+}
+function saveMessage(){
+const msg=document.getElementById("messageBox").value
+localStorage.setItem("mow_message",msg)
+document.getElementById("publicMessage").innerText=msg
+}
+function renderStaffDashboard(){
+const staff=JSON.parse(localStorage.getItem("mow_staff")||"[]")
+const staffList=document.getElementById("staffList")
+staffList.innerHTML=""
+staff.forEach(s=>{
+const div=document.createElement("div")
+div.className="staff"
+div.innerHTML=`<b>${s.name}</b> <span class="badge">Staff</span><br>Activity: ${s.activity}`
+staffList.appendChild(div)
+})
+const ownerList=document.getElementById("ownerStaffList")
+ownerList.innerHTML=""
+staff.forEach((s,i)=>{
+const div=document.createElement("div")
+div.className="staff"
+div.innerHTML=`<b>${s.name}</b><br>Activity: <input value="${s.activity}" onchange="updateActivity(${i}, this.value)"><button onclick="removeStaff(${i})">Remove</button>`
+ownerList.appendChild(div)
+})
+}
+function addStaff(){
+const name=document.getElementById("staffName").value
+const activity=document.getElementById("staffActivity").value
+let staff=JSON.parse(localStorage.getItem("mow_staff")||"[]")
+staff.push({name,activity})
+localStorage.setItem("mow_staff",JSON.stringify(staff))
+renderStaffDashboard()
+}
+function updateActivity(i,val){
+let staff=JSON.parse(localStorage.getItem("mow_staff")||"[]")
+staff[i].activity=val
+localStorage.setItem("mow_staff",JSON.stringify(staff))
+renderStaffDashboard()
+}
+function removeStaff(i){
+let staff=JSON.parse(localStorage.getItem("mow_staff")||"[]")
+staff.splice(i,1)
+localStorage.setItem("mow_staff",JSON.stringify(staff))
+renderStaffDashboard()
+}
+renderStaffDashboard()
+</script>
+</body>
+</html>
